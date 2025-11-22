@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cayley–Hamilton Calculator</title>
+</head>
+<body>
+<h2>Cayley–Hamilton Calculator (Basic)</h2>
+
+<label>Choose Matrix Size:</label>
+<select id="size" onchange="makeMatrix()">
+    <option value="2">2 × 2</option>
+    <option value="3">3 × 3</option>
+</select>
+
+<div id="matrixInputs"></div>
+
+<button onclick="calculate()">Compute</button>
+
+<h3>Characteristic Polynomial:</h3>
+<pre id="poly"></pre>
+
+<h3>p(A):</h3>
+<pre id="pA"></pre>
+
+<script>
+// Build matrix input boxes
+function makeMatrix() {
+    let n = document.getElementById("size").value;
+    let area = document.getElementById("matrixInputs");
+    area.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+            area.innerHTML += `<input id="m${i}${j}" type="number" value="0" style="width:50px;">`;
+        }
+        area.innerHTML += "<br>";
+    }
+}
+makeMatrix();
+
+// Read matrix values
+function getMatrix(n) {
+    let A = [];
+    for (let i = 0; i < n; i++) {
+        A[i] = [];
+        for (let j = 0; j < n; j++) {
+            A[i][j] = parseFloat(document.getElementById(`m${i}${j}`).value);
+        }
+    }
+    return A;
+}
+
+function calc2(A) {
+    let a=A[0][0], b=A[0][1], c=A[1][0], d=A[1][1];
+
+    let trace = a + d;
+    let det = a*d - b*c;
+
+    let poly = `p(λ) = λ² - (${trace})λ + (${det})`;
+
+    // p(A) = A² - trace*A + det*I
+    let A2 = [
+        [a*a + b*c, a*b + b*d],
+        [c*a + d*c, c*b + d*d]
+    ];
+
+    let pA = [
+        [A2[0][0] - trace*a + det, A2[0][1] - trace*b],
+        [A2[1][0] - trace*c, A2[1][1] - trace*d + det]
+    ];
+
+    return {poly, pA};
+}
+
+function calc3(A) {
+    let a=A[0][0], b=A[0][1], c=A[0][2];
+    let d=A[1][0], e=A[1][1], f=A[1][2];
+    let g=A[2][0], h=A[2][1], i=A[2][2];
+
+    let trace = a + e + i;
+    let det =
+        a*(e*i - f*h) -
+        b*(d*i - f*g) +
+        c*(d*h - e*g);
+
+    // Characteristic polynomial of 3×3
+    let poly = `p(λ) = λ³ - (${trace})λ² + ( ... ) λ - (${det})`;
+
+    return {poly, pA: [["Computation"],["for 3x3"],["kept simple"]]};  
+}
+
+function calculate() {
+    let n = parseInt(document.getElementById("size").value);
+    let A = getMatrix(n);
+
+    let result = (n === 2) ? calc2(A) : calc3(A);
+
+    document.getElementById("poly").innerText = result.poly;
+    document.getElementById("pA").innerText =
+        result.pA.map(r => r.join("   ")).join("\n");
+}
+</script>
+</body>
+</html>
